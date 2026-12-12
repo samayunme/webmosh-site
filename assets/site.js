@@ -87,24 +87,60 @@
     list.insertBefore(li, list.lastElementChild);
   });
 
-  /* ── footer: blog ──────────────────────────────────
-     The Company column also gets the blog, just above Login, using the
-     same path trick as the invoice link. A page that already links to the
-     blog is left alone. */
-  all(".foot__col", function (col) {
-    var h = col.querySelector("h4");
-    var list = col.querySelector("ul");
-    if (!h || !list || h.textContent.trim() !== "Company") return;
-    if (list.querySelector('a[href$="blog/"]')) return;
-    var about = list.querySelector('a[href$="about"]');
+  /* ── footer: research ──────────────────────────────
+     A Research column, just before Company, listing the blog and its
+     guides. It is built here so every page gets it without editing each
+     footer, and the Blog link some pages carry under Company moves into
+     it. Paths come from the About link, as above. */
+  var research = [
+    { href: "blog/", label: "Blog" },
+    { href: "blog/uk-ltd-vs-us-llc", label: "UK LTD vs US LLC" },
+    { href: "blog/stripe-in-bangladesh", label: "Stripe in Bangladesh" },
+    { href: "blog/form-5472-foreign-owned-llc", label: "Form 5472 guide" }
+  ];
+  var here = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
+  all(".foot__nav", function (nav) {
+    if (nav.querySelector("[data-research]")) return;
+    var company = null;
+    Array.prototype.forEach.call(nav.querySelectorAll(".foot__col"), function (col) {
+      var h = col.querySelector("h4");
+      if (h && h.textContent.trim() === "Company") company = col;
+    });
+    var about = nav.querySelector('a[href$="about"]');
     var base = about ? about.getAttribute("href").replace(/about$/, "") : "";
-    var li = document.createElement("li");
-    var a = document.createElement("a");
-    a.setAttribute("href", base + "blog/");
-    a.textContent = "Blog";
-    li.appendChild(a);
-    list.insertBefore(li, list.lastElementChild);
+    var col = document.createElement("div");
+    col.className = "foot__col";
+    col.setAttribute("data-research", "");
+    var h4 = document.createElement("h4");
+    h4.textContent = "Research";
+    var ul = document.createElement("ul");
+    research.forEach(function (r) {
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.setAttribute("href", base + r.href);
+      a.textContent = r.label;
+      if (here === "/" + r.href) a.setAttribute("aria-current", "page");
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    col.appendChild(h4);
+    col.appendChild(ul);
+    if (company) {
+      var old = company.querySelector('a[href$="blog/"]');
+      if (old && old.parentNode.tagName === "LI") old.parentNode.parentNode.removeChild(old.parentNode);
+      nav.insertBefore(col, company);
+    } else {
+      nav.appendChild(col);
+    }
+    nav.classList.add("foot__nav--research");
   });
+  /* six columns instead of five on wide screens; the smaller layouts in
+     site.css already wrap the columns into rows */
+  if (document.querySelector(".foot__nav--research")) {
+    var rcss = document.createElement("style");
+    rcss.textContent = "@media (min-width:901px){.foot__nav--research{grid-template-columns:repeat(6,minmax(0,1fr))}}";
+    document.head.appendChild(rcss);
+  }
 
   /* ── links: formation from Bangladesh ───────────────────
      Same idea as the invoice link above: the footer's Formation column
