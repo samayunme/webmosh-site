@@ -87,6 +87,25 @@
     list.insertBefore(li, list.lastElementChild);
   });
 
+  /* ── footer: blog ──────────────────────────────────
+     The Company column also gets the blog, just above Login, using the
+     same path trick as the invoice link. A page that already links to the
+     blog is left alone. */
+  all(".foot__col", function (col) {
+    var h = col.querySelector("h4");
+    var list = col.querySelector("ul");
+    if (!h || !list || h.textContent.trim() !== "Company") return;
+    if (list.querySelector('a[href$="blog/"]')) return;
+    var about = list.querySelector('a[href$="about"]');
+    var base = about ? about.getAttribute("href").replace(/about$/, "") : "";
+    var li = document.createElement("li");
+    var a = document.createElement("a");
+    a.setAttribute("href", base + "blog/");
+    a.textContent = "Blog";
+    li.appendChild(a);
+    list.insertBefore(li, list.lastElementChild);
+  });
+
   /* ── links: formation from Bangladesh ───────────────────
      Same idea as the invoice link above: the footer's Formation column
      and the Services menu get the Bangladesh guides on every page, after
