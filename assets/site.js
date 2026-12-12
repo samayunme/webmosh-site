@@ -87,40 +87,47 @@
     list.insertBefore(li, list.lastElementChild);
   });
 
-  /* ── links: US LLC from Bangladesh ───────────────────
+  /* ── links: formation from Bangladesh ───────────────────
      Same idea as the invoice link above: the footer's Formation column
-     and the Services menu get the Bangladesh guide on every page, after
+     and the Services menu get the Bangladesh guides on every page, after
      UK LTD. The path comes from the footer's About link so it resolves
-     from /services/ too. Pages that already link to it are left alone. */
+     from /services/ too. A guide a page already links to is left alone. */
   var aboutLink = document.querySelector('.foot__col a[href$="about"]');
   var siteRoot = aboutLink ? aboutLink.getAttribute("href").replace(/about$/, "") : "";
-  var bdGuide = "us-llc-formation-from-bangladesh";
+  var bdGuides = [
+    { href: "us-llc-formation-from-bangladesh", label: "US LLC from Bangladesh", note: "Formed remotely, paid for in taka." },
+    { href: "uk-company-formation-from-bangladesh", label: "UK LTD from Bangladesh", note: "Companies House, run from Dhaka." }
+  ];
   all(".foot__col", function (col) {
     var h = col.querySelector("h4");
     var list = col.querySelector("ul");
     if (!h || !list || h.textContent.trim() !== "Formation") return;
-    if (list.querySelector('a[href$="' + bdGuide + '"]')) return;
-    var li = document.createElement("li");
-    var a = document.createElement("a");
-    a.setAttribute("href", siteRoot + bdGuide);
-    a.textContent = "US LLC from Bangladesh";
-    li.appendChild(a);
-    list.appendChild(li);
+    bdGuides.forEach(function (g) {
+      if (list.querySelector('a[href$="' + g.href + '"]')) return;
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.setAttribute("href", siteRoot + g.href);
+      a.textContent = g.label;
+      li.appendChild(a);
+      list.appendChild(li);
+    });
   });
   all(".subcol", function (col) {
     var h = col.querySelector("h4");
     if (!h || h.textContent.trim() !== "Formation") return;
-    if (col.querySelector('a[href$="' + bdGuide + '"]')) return;
-    var a = document.createElement("a");
-    a.setAttribute("href", siteRoot + bdGuide);
-    a.setAttribute("role", "menuitem");
-    var b = document.createElement("b");
-    b.textContent = "US LLC from Bangladesh";
-    var span = document.createElement("span");
-    span.textContent = "Formed remotely, paid for in taka.";
-    a.appendChild(b);
-    a.appendChild(span);
-    col.appendChild(a);
+    bdGuides.forEach(function (g) {
+      if (col.querySelector('a[href$="' + g.href + '"]')) return;
+      var a = document.createElement("a");
+      a.setAttribute("href", siteRoot + g.href);
+      a.setAttribute("role", "menuitem");
+      var b = document.createElement("b");
+      b.textContent = g.label;
+      var span = document.createElement("span");
+      span.textContent = g.note;
+      a.appendChild(b);
+      a.appendChild(span);
+      col.appendChild(a);
+    });
   });
 
   /* ── cookie banner ───────────────────────────────────────────────
