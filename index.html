@@ -945,20 +945,40 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  "name": "WEBMOSH",
-  "description": "Marketing, optimization, UK & US company formation, business taxes, business website & hosting — all in one place you can trust.",
-  "email": "info@webmosh.com",
-  "telephone": "+8801608534154",
-  "areaServed": ["GB", "US"],
-  "knowsAbout": [
-    "UK company formation",
-    "US company formation",
-    "Business taxes and compliance",
-    "Website design and development",
-    "Managed hosting",
-    "Search engine optimization",
-    "Conversion rate optimization"
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://webmosh.com/#website",
+      "url": "https://webmosh.com/",
+      "name": "WEBMOSH",
+      "alternateName": ["Webmosh", "webmosh.com"],
+      "publisher": { "@id": "https://webmosh.com/#organization" }
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://webmosh.com/#organization",
+      "name": "WEBMOSH",
+      "url": "https://webmosh.com/",
+      "logo": "https://webmosh.com/assets/webmosh-logo.png",
+      "image": "https://webmosh.com/assets/webmosh-logo.png",
+      "description": "Marketing, optimization, UK & US company formation, business taxes, business website & hosting — all in one place you can trust.",
+      "email": "info@webmosh.com",
+      "telephone": "+8801608534154",
+      "areaServed": ["GB", "US"],
+      "sameAs": [
+        "https://www.linkedin.com/company/imwebmosh",
+        "https://www.crunchbase.com/organization/webmosh"
+      ],
+      "knowsAbout": [
+        "UK company formation",
+        "US company formation",
+        "Business taxes and compliance",
+        "Website design and development",
+        "Managed hosting",
+        "Search engine optimization",
+        "Conversion rate optimization"
+      ]
+    }
   ]
 }
 </script>
