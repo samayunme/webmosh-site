@@ -255,10 +255,13 @@
 
   /* ── package buttons ───────────────────────────────────────
      Every "Get started" under a formation package table (.pt) opens the
-     app, where the order is placed. The markup still points at the
-     enquiry form, which is where a visitor lands if this never runs. */
+     app, where the order is placed. Buttons that already link into the
+     app (e.g. /onboard?country=us&package=growth, which pre-selects that
+     package) keep their link; any other one is sent to the app root. */
   all(".pt tfoot a.btn", function (a) {
-    a.setAttribute("href", "https://app.webmosh.com");
+    if (!/^https:\/\/app\.webmosh\.com\//.test(a.getAttribute("href") || "")) {
+      a.setAttribute("href", "https://app.webmosh.com");
+    }
     a.setAttribute("target", "_blank");
     a.setAttribute("rel", "noopener");
   });
