@@ -266,6 +266,47 @@
     a.setAttribute("rel", "noopener");
   });
 
+  /* ── live package prices ─────────────────────────────────
+     Prices and availability come from the app dashboard. Each button's
+     link says which package it is (?country=us&package=growth); the
+     matching price in the table head is updated, and a package that no
+     longer exists turns its button into "Contact us". If the request
+     fails, the prices written in the page stay as they are. */
+  var pkgButtons = document.querySelectorAll('.pt tfoot a.btn[href*="/onboard?"]');
+  if (pkgButtons.length && window.fetch) {
+    var aboutA = document.querySelector('a[href$="about"]');
+    var rootHref = aboutA ? aboutA.getAttribute("href").replace(/about$/, "") : "/";
+    fetch("https://app.webmosh.com/api/public/packages", { credentials: "omit" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (data) {
+        var list = (data && data.packages) || [];
+        Array.prototype.forEach.call(pkgButtons, function (a) {
+          var q = new URLSearchParams(a.getAttribute("href").split("?")[1] || "");
+          var country = q.get("country"), key = (q.get("package") || "").replace(/[^a-z0-9-]/gi, "");
+          if (!country || !key) return;
+          var word = new RegExp("\\b" + key.replace(/-/g, "\\s+") + "\\b", "i");
+          var pkg = null;
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].country === country && word.test(list[i].title)) { pkg = list[i]; break; }
+          }
+          var cell = a.closest("td"), table = a.closest("table");
+          var head = cell && table && table.tHead && table.tHead.rows[0]
+            ? table.tHead.rows[0].cells[cell.cellIndex] : null;
+          if (pkg) {
+            var priceEl = head && head.querySelector(".pt__price");
+            var n = Number(pkg.price);
+            if (priceEl && isFinite(n)) priceEl.textContent = "$" + (n % 1 ? n.toFixed(2) : String(n));
+          } else {
+            a.setAttribute("href", rootHref + "contact#enquiry");
+            a.removeAttribute("target");
+            a.removeAttribute("rel");
+            if (a.firstChild && a.firstChild.nodeType === 3) a.firstChild.textContent = "Contact us ";
+          }
+        });
+      })
+      .catch(function () { /* keep the prices written in the page */ });
+  }
+
   /* ── reveal on scroll ────────────────────────────────── */
   /* .rise is visible by default in the stylesheet; it is only hidden once
      this class says the reveal is actually running, so a script that
